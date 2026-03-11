@@ -1,0 +1,21 @@
+{
+  "name": "Hábitos Atómicos",
+  "short_name": "HábitosApp",
+  "description": "Tu sistema personal de hábitos basado en Hábitos Atómicos de James Clear",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0D1B2A",
+  "theme_color": "#40916C",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/40916C/ffffff?text=HA",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/40916C/ffffff?text=HA",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

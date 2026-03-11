@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#40916C" />
+  <meta name="description"
+    content="Tu sistema personal de hábitos atómicos — basado en el libro de James Clear. Identidad, racha, tracker y progreso compuesto." />
+  <meta name="author" content="Hábitos Atómicos App" />
+  <title>Hábitos Atómicos — Tu Sistema Personal</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Firebase SDK v10 (CDN) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      sendPasswordResetEmail,
+      updateProfile
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // ============================================================
+    // CONFIGURACIÓN FIREBASE
+    // ⬇️ Cambia estos valores con los de TU proyecto en Firebase Console
+    // https://console.firebase.google.com
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyPLACEHOLDER-REPLACE-WITH-YOUR-KEY",
+      authDomain: "habitos-atomicos-app.firebaseapp.com",
+      projectId: "habitos-atomicos-app",
+      storageBucket: "habitos-atomicos-app.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:00000000000000000000"
+    };
+
+    // Inicializar Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Exponer globalmente para que app.js pueda acceder
+    window.FB_AUTH = auth;
+    window.FB_DB = db;
+    window.FB_GOOGLE = googleProvider;
+    window.FB_FUNCS = {
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      sendPasswordResetEmail,
+      updateProfile,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      serverTimestamp,
+    };
+
+    // Cargar app principal cuando Firebase esté listo
+    window.dispatchEvent(new Event('firebase-ready'));
+  </script>
+</head>
+
+<body>
+
+  <!-- ====== SPLASH SCREEN ====== -->
+  <div id="splash" class="splash">
+    <div class="splash-content">
+      <div class="splash-atom">⚛️</div>
+      <h1 class="splash-title">Hábitos Atómicos</h1>
+      <p class="splash-sub">Pequeños cambios. Resultados extraordinarios.</p>
+      <div class="splash-bar">
+        <div class="splash-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PANTALLA DE LOGIN ====== -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-bg-glow"></div>
+    <div class="auth-container">
+      <div class="auth-logo">⚛️</div>
+      <h1 class="auth-title">Hábitos Atómicos</h1>
+      <p class="auth-sub">Pequeños cambios. Resultados extraordinarios.</p>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="authTabSwitch('login')">Iniciar sesión</button>
+        <button class="auth-tab" id="tab-register" onclick="authTabSwitch('register')">Registrarse</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login" class="auth-form">
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" id="login-email" class="input" placeholder="tu@correo.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <input type="password" id="login-password" class="input" placeholder="••••••••"
+            autocomplete="current-password" />
+        </div>
+        <p class="auth-forgot" id="btn-forgot" onclick="authForgot()">¿Olvidaste tu contraseña?</p>
+        <button class="btn btn-primary btn-full" id="btn-login" onclick="authLogin()">Ingresar →</button>
+        <div class="auth-divider"><span>o</span></div>
+        <button class="btn btn-google btn-full" id="btn-google" onclick="authGoogle()">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="#FBBC05"
+              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="#EA4335"
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+          </svg>
+          Continuar con Google
+        </button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" class="auth-form hidden">
+        <div class="form-group">
+          <label class="form-label">Tu nombre</label>
+          <input type="text" id="reg-name" class="input" placeholder="Ej: Juan García" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" id="reg-email" class="input" placeholder="tu@correo.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña (mín 6 caracteres)</label>
+          <input type="password" id="reg-password" class="input" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-register" onclick="authRegister()">Crear cuenta →</button>
+        <div class="auth-divider"><span>o</span></div>
+        <button class="btn btn-google btn-full" onclick="authGoogle()">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="#FBBC05"
+              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="#EA4335"
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+          </svg>
+          Registrarse con Google
+        </button>
+      </div>
+
+      <div id="auth-error" class="auth-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- ====== APP SHELL ====== -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-icon">⚛️</span>
+        <div>
+          <h2 class="sidebar-title">Hábitos Atómicos</h2>
+          <p class="sidebar-motto">1% mejor cada día</p>
+        </div>
+      </div>
+
+      <!-- User info -->
+      <div class="sidebar-user" id="sidebarUser">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">...</div>
+          <div class="user-email" id="userEmail">...</div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" onclick="authLogout()" title="Cerrar sesión">↩</button>
+      </div>
+
+      <nav class="nav">
+        <a href="#identity" class="nav-item active" data-page="identity">
+          <span class="nav-icon">🙋</span>
+          <span class="nav-label">Mi Identidad</span>
+        </a>
+        <a href="#scoreboard" class="nav-item" data-page="scoreboard">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">Scoreboard</span>
+        </a>
+        <a href="#habits" class="nav-item" data-page="habits">
+          <span class="nav-icon">➕</span>
+          <span class="nav-label">Mis Hábitos</span>
+        </a>
+        <a href="#tracker" class="nav-item" data-page="tracker">
+          <span class="nav-icon">🔥</span>
+          <span class="nav-label">Racha & Tracker</span>
+        </a>
+        <a href="#progress" class="nav-item" data-page="progress">
+          <span class="nav-icon">🏆</span>
+          <span class="nav-label">Mi Progreso</span>
+        </a>
+        <a href="#review" class="nav-item" data-page="review">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">Reflexión</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-quote">
+        <p>"No te elevas al nivel de tus metas. Caes al nivel de tus sistemas."</p>
+        <span>— James Clear</span>
+      </div>
+    </aside>
+
+    <!-- MOBILE HEADER -->
+    <header class="mobile-header">
+      <button id="menuToggle" class="menu-btn" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="mobile-title">Hábitos Atómicos</span>
+      <span class="mobile-streak" id="mobileStreak">🔥 0</span>
+    </header>
+
+    <!-- OVERLAY -->
+    <div id="overlay" class="overlay hidden"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main" id="main">
+
+      <!-- ========== PAGE: IDENTITY ========== -->
+      <section id="page-identity" class="page active">
+        <div class="page-header">
+          <h1 class="page-title">🙋 Mi Identidad</h1>
+          <p class="page-desc">Cada acción es un voto por la persona que deseas ser.</p>
+        </div>
+
+        <div class="identity-hero">
+          <div class="identity-card glass-card">
+            <div class="identity-label">SOY</div>
+            <div class="identity-statement" id="identityDisplay">
+              <em>Escribe tu declaración de identidad →</em>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass-card">
+          <h3 class="card-title">✍️ Define quién quieres ser</h3>
+          <p class="card-desc">En lugar de «quiero leer más», di: <strong>«Soy una persona que lee»</strong>. La
+            identidad dirige el comportamiento.</p>
+          <textarea id="identityInput" class="textarea" rows="3"
+            placeholder="Ej: Soy una persona disciplinada, saludable y en constante aprendizaje..."></textarea>
+          <button class="btn btn-primary" id="saveIdentity">💾 Guardar mi identidad</button>
+        </div>
+
+        <div class="laws-grid">
+          <h3 class="section-title">Las 4 Leyes del Cambio de Comportamiento</h3>
+          <div class="laws-cards">
+            <div class="law-card law-1">
+              <div class="law-num">1ª Ley</div>
+              <div class="law-icon">👁️</div>
+              <h4>Hazlo Obvio</h4>
+              <p>Diseña tu entorno para que las señales del hábito sean visibles.</p>
+              <div class="law-tag">CUE — Señal</div>
+            </div>
+            <div class="law-card law-2">
+              <div class="law-num">2ª Ley</div>
+              <div class="law-icon">✨</div>
+              <h4>Hazlo Atractivo</h4>
+              <p>Vincula hábitos deseables con cosas que disfrutas hacer.</p>
+              <div class="law-tag">CRAVING — Anhelo</div>
+            </div>
+            <div class="law-card law-3">
+              <div class="law-num">3ª Ley</div>
+              <div class="law-icon">⚡</div>
+              <h4>Hazlo Fácil</h4>
+              <p>Reduce la fricción. La Regla de los 2 Minutos.</p>
+              <div class="law-tag">RESPONSE — Respuesta</div>
+            </div>
+            <div class="law-card law-4">
+              <div class="law-num">4ª Ley</div>
+              <div class="law-icon">🎯</div>
+              <h4>Hazlo Satisfactorio</h4>
+              <p>Recompénsate inmediatamente. Mantén la racha.</p>
+              <div class="law-tag">REWARD — Recompensa</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="compound-banner glass-card">
+          <div class="compound-formula">
+            <div class="compound-item">
+              <span class="compound-val">+1%</span>
+              <span class="compound-label">diario × 365 días</span>
+            </div>
+            <div class="compound-eq">=</div>
+            <div class="compound-item">
+              <span class="compound-val highlight">37x</span>
+              <span class="compound-label">mejor al año</span>
+            </div>
+          </div>
+          <p class="compound-note">El poder de los hábitos está en su efecto compuesto.</p>
+        </div>
+      </section>
+
+      <!-- ========== PAGE: SCOREBOARD ========== -->
+      <section id="page-scoreboard" class="page">
+        <div class="page-header">
+          <h1 class="page-title">📋 Scoreboard Diario</h1>
+          <p class="page-desc">¿Son tus hábitos actuales buenos, neutros o malos?</p>
+        </div>
+        <div class="card glass-card">
+          <h3 class="card-title">📌 ¿Qué es el Habit Scorecard?</h3>
+          <p class="card-desc">James Clear propone hacer una lista de todo lo que haces cada día y clasificarlo. La toma
+            de conciencia es el primer paso del cambio.</p>
+        </div>
+        <div class="card glass-card">
+          <h3 class="card-title">➕ Agregar acción de hoy</h3>
+          <div class="scoreboard-form">
+            <input type="text" id="scoreAction" class="input" placeholder="Ej: Revisé el teléfono al despertar..." />
+            <div class="score-btns">
+              <button class="score-btn score-good" data-type="good">✅ Bueno</button>
+              <button class="score-btn score-neutral" data-type="neutral">➖ Neutro</button>
+              <button class="score-btn score-bad" data-type="bad">❌ Malo</button>
+            </div>
+          </div>
+        </div>
+        <div class="card glass-card">
+          <div class="scoreboard-header-row">
+            <h3 class="card-title">📊 Mis acciones de hoy</h3>
+            <span id="scoreDate" class="score-date"></span>
+          </div>
+          <div id="scoreboard-list" class="scoreboard-list">
+            <div class="empty-state"><span>📋</span>
+              <p>Agrega tus acciones del día para evaluarlas</p>
+            </div>
+          </div>
+          <div class="scoreboard-summary" id="scoreSummary"></div>
+        </div>
+      </section>
+
+      <!-- ========== PAGE: HABITS ========== -->
+      <section id="page-habits" class="page">
+        <div class="page-header">
+          <h1 class="page-title">➕ Mis Hábitos</h1>
+          <p class="page-desc">Define, apila y simplifica tus hábitos con las 4 Leyes.</p>
+        </div>
+        <div class="habits-top-row">
+          <button class="btn btn-primary" id="openHabitModal">+ Nuevo Hábito</button>
+          <div class="habits-filters">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="good">Buenos</button>
+            <button class="filter-btn" data-filter="break">A eliminar</button>
+          </div>
+        </div>
+        <div id="habits-list" class="habits-list">
+          <div class="empty-state"><span>🌱</span>
+            <p>Aún no tienes hábitos. ¡Agrega el primero!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HABIT MODAL -->
+      <div id="habitModal" class="modal-overlay hidden">
+        <div class="modal glass-card">
+          <div class="modal-header">
+            <h3 id="modalTitle">Nuevo Hábito</h3>
+            <button class="modal-close" id="closeHabitModal">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label">Nombre del hábito *</label>
+              <input type="text" id="hName" class="input" placeholder="Ej: Meditar 10 minutos" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Tipo</label>
+                <select id="hType" class="select">
+                  <option value="good">✅ Hábito a construir</option>
+                  <option value="break">❌ Hábito a eliminar</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Categoría</label>
+                <select id="hCategory" class="select">
+                  <option value="salud">💪 Salud</option>
+                  <option value="mente">🧠 Mente</option>
+                  <option value="productividad">⚡ Productividad</option>
+                  <option value="relaciones">❤️ Relaciones</option>
+                  <option value="finanzas">💰 Finanzas</option>
+                  <option value="otro">🌀 Otro</option>
+                </select>
+              </div>
+            </div>
+            <div class="laws-section">
+              <h4 class="laws-section-title">🔬 Bucle del Hábito</h4>
+              <div class="form-group">
+                <label class="form-label">👁️ Señal (Cue)</label>
+                <input type="text" id="hCue" class="input" placeholder="Ej: Cada mañana al levantarme" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">✨ Anhelo (Craving)</label>
+                <input type="text" id="hCraving" class="input" placeholder="Ej: Sentirme tranquilo y enfocado" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">⚡ Respuesta (Response)</label>
+                <input type="text" id="hResponse" class="input" placeholder="Ej: Cerrar ojos y respirar 10 veces" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">🎯 Recompensa (Reward)</label>
+                <input type="text" id="hReward" class="input" placeholder="Ej: Marcaré ✅ y tomaré un café" />
+              </div>
+            </div>
+            <div class="twominute-section glass-card">
+              <h4>⏱️ Regla de los 2 Minutos</h4>
+              <p>¿Cuál es la versión de 2 minutos de este hábito?</p>
+              <input type="text" id="hTwoMin" class="input" placeholder="Ej: Ponerme la ropa de deporte nada más" />
+            </div>
+            <div class="stack-section glass-card">
+              <h4>🔗 Habit Stacking</h4>
+              <p>Completa: <em>"Después de [hábito actual], haré [nuevo hábito]"</em></p>
+              <div class="stack-formula">
+                <span class="stack-label">Después de...</span>
+                <input type="text" id="hStackAfter" class="input" placeholder="Ej: prepararme el café" />
+                <span class="stack-label">...haré...</span>
+                <input type="text" id="hStackDo" class="input" placeholder="Ej: escribir 3 cosas que agradezco" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">📅 Frecuencia</label>
+              <div class="freq-btns">
+                <button class="freq-btn active" data-freq="daily">Diario</button>
+                <button class="freq-btn" data-freq="weekdays">L-V</button>
+                <button class="freq-btn" data-freq="weekends">Fines de semana</button>
+                <button class="freq-btn" data-freq="3x">3x semana</button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" id="cancelHabit">Cancelar</button>
+            <button class="btn btn-primary" id="saveHabit">Guardar Hábito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== PAGE: TRACKER ========== -->
+      <section id="page-tracker" class="page">
+        <div class="page-header">
+          <h1 class="page-title">🔥 Racha & Tracker</h1>
+          <p class="page-desc">No rompas la cadena. La consistencia construye la identidad.</p>
+        </div>
+        <div class="tracker-stats-row">
+          <div class="stat-card glass-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-val" id="currentStreak">0</div>
+            <div class="stat-label">Días seguidos</div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-val" id="bestStreak">0</div>
+            <div class="stat-label">Mejor racha</div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-val" id="totalDays">0</div>
+            <div class="stat-label">Total días activos</div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-val" id="completionRate">0%</div>
+            <div class="stat-label">Tasa de éxito</div>
+          </div>
+        </div>
+        <div class="card glass-card">
+          <div class="tracker-header-row">
+            <button class="arrow-btn" id="prevMonth">‹</button>
+            <h3 class="card-title" id="calendarTitle">Marzo 2026</h3>
+            <button class="arrow-btn" id="nextMonth">›</button>
+          </div>
+          <div class="calendar" id="calendar"></div>
+          <div class="calendar-legend">
+            <span class="legend-item"><span class="dot dot-done"></span> Completado</span>
+            <span class="legend-item"><span class="dot dot-partial"></span> Parcial</span>
+            <span class="legend-item"><span class="dot dot-missed"></span> Sin datos</span>
+          </div>
+        </div>
+        <div class="card glass-card">
+          <h3 class="card-title">📅 Marcar el día de hoy</h3>
+          <p class="card-desc">¿Completaste tus hábitos hoy?</p>
+          <div class="today-habits" id="todayHabits">
+            <div class="empty-state"><span>🌱</span>
+              <p>Agrega hábitos para poder marcarlos aquí</p>
+            </div>
+          </div>
+          <div class="today-actions">
+            <button class="btn btn-primary btn-full" id="markTodayDone">✅ Marcar día como completado</button>
+          </div>
+        </div>
+        <div class="milestone-section">
+          <h3 class="section-title">🏅 Hitos por alcanzar</h3>
+          <div class="milestones" id="milestones"></div>
+        </div>
+      </section>
+
+      <!-- ========== PAGE: PROGRESS ========== -->
+      <section id="page-progress" class="page">
+        <div class="page-header">
+          <h1 class="page-title">🏆 Mi Progreso</h1>
+          <p class="page-desc">El Potencial Latente: los resultados llegan después del umbral crítico.</p>
+        </div>
+        <div class="card glass-card">
+          <h3 class="card-title">📈 Curva del Progreso Compuesto</h3>
+          <p class="card-desc">Mejora del 1% cada día. Los primeros días parecen insignificantes — eso es normal.</p>
+          <canvas id="compoundChart" width="600" height="280"></canvas>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="dot" style="background:#40916C"></span> Tu progreso actual</span>
+            <span class="legend-item"><span class="dot" style="background:#74C69D"></span> 1% mejor cada día</span>
+          </div>
+        </div>
+        <div class="progress-identity glass-card">
+          <h3 class="card-title">🙋 Votos por tu identidad</h3>
+          <p class="card-desc">Cada hábito completado es un voto por la persona que quieres ser.</p>
+          <div class="votes-display" id="votesDisplay">
+            <div class="votes-ring">
+              <svg viewBox="0 0 120 120" class="ring-svg">
+                <defs>
+                  <linearGradient id="greenGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#40916C" />
+                    <stop offset="100%" stop-color="#74C69D" />
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="52" class="ring-bg" />
+                <circle cx="60" cy="60" r="52" class="ring-fill" id="voteRing" />
+              </svg>
+              <div class="votes-center">
+                <span class="votes-num" id="votesCount">0</span>
+                <span class="votes-text">votos</span>
+              </div>
+            </div>
+            <div class="votes-breakdown" id="votesBreakdown"></div>
+          </div>
+        </div>
+        <div class="habits-stats-grid" id="habitsStatsGrid"></div>
+        <div class="plateau-section glass-card">
+          <h3 class="card-title">🌋 El Plateau del Potencial Latente</h3>
+          <p class="card-desc">No te rindas antes de cruzar el umbral.</p>
+          <div class="plateau-visual">
+            <div class="plateau-stages">
+              <div class="plateau-stage">
+                <div class="stage-dot active" id="stage1dot"></div><span>Invisibilidad</span>
+              </div>
+              <div class="plateau-line"></div>
+              <div class="plateau-stage">
+                <div class="stage-dot" id="stage2dot"></div><span>Frustración</span>
+              </div>
+              <div class="plateau-line"></div>
+              <div class="plateau-stage">
+                <div class="stage-dot" id="stage3dot"></div><span>Umbral crítico</span>
+              </div>
+              <div class="plateau-line"></div>
+              <div class="plateau-stage">
+                <div class="stage-dot" id="stage4dot"></div><span>¡Despegue! 🚀</span>
+              </div>
+            </div>
+          </div>
+          <p class="plateau-msg" id="plateauMsg">Sigue adelante — estás acumulando potencial invisible.</p>
+        </div>
+      </section>
+
+      <!-- ========== PAGE: REVIEW ========== -->
+      <section id="page-review" class="page">
+        <div class="page-header">
+          <h1 class="page-title">📝 Reflexión Semanal</h1>
+          <p class="page-desc">La revisión y la reflexión son esenciales para el crecimiento sostenido.</p>
+        </div>
+        <div class="card glass-card">
+          <h3 class="card-title">💬 Preguntas de esta semana</h3>
+          <p class="card-desc">Fecha: <strong id="reviewDate"></strong></p>
+          <div class="form-group">
+            <label class="form-label">✅ ¿Qué salió bien esta semana?</label>
+            <textarea id="rWentWell" class="textarea" rows="3" placeholder="Reflexiona sobre tus logros..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">⚠️ ¿Dónde fallé y por qué?</label>
+            <textarea id="rFailed" class="textarea" rows="3"
+              placeholder="Sé honesto. Sin juicio, solo observación..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">🔧 ¿Qué ajuste haré la próxima semana?</label>
+            <textarea id="rAdjust" class="textarea" rows="3" placeholder="Un cambio pequeño y concreto..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">🙋 ¿Esta semana actué conforme a mi identidad?</label>
+            <div class="identity-check-row">
+              <button class="identity-check-btn active" data-val="si">Sí 💪</button>
+              <button class="identity-check-btn" data-val="parcial">Parcialmente 🤔</button>
+              <button class="identity-check-btn" data-val="no">No aún ❤️</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">⭐ Puntuación de la semana (1-10)</label>
+            <div class="rating-row" id="weekRating">
+              <button class="rating-btn" data-val="1">1</button>
+              <button class="rating-btn" data-val="2">2</button>
+              <button class="rating-btn" data-val="3">3</button>
+              <button class="rating-btn" data-val="4">4</button>
+              <button class="rating-btn" data-val="5">5</button>
+              <button class="rating-btn" data-val="6">6</button>
+              <button class="rating-btn" data-val="7">7</button>
+              <button class="rating-btn" data-val="8">8</button>
+              <button class="rating-btn" data-val="9">9</button>
+              <button class="rating-btn" data-val="10">10</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" id="saveReview">💾 Guardar Reflexión</button>
+        </div>
+        <div class="card glass-card">
+          <h3 class="card-title">📚 Historial de Reflexiones</h3>
+          <div id="reviewHistory" class="review-history">
+            <div class="empty-state"><span>📝</span>
+              <p>Aún no tienes reflexiones guardadas</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SAVE INDICATOR -->
+  <div id="saveIndicator" class="save-indicator hidden">☁️ Guardando...</div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

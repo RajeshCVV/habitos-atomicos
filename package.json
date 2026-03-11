@@ -1,0 +1,11 @@
+{
+    "name": "habitos-atomicos",
+    "version": "1.0.0",
+    "description": "Sistema personal de hábitos atómicos basado en el libro de James Clear",
+    "scripts": {
+        "start": "npx serve . --listen 3000",
+        "dev": "npx serve . --listen 3000"
+    },
+    "dependencies": {},
+    "devDependencies": {}
+}
