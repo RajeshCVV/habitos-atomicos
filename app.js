@@ -821,6 +821,12 @@ function setupEventListeners() {
     const hash = location.hash.replace('#', '');
     if (['identity', 'scoreboard', 'habits', 'tracker', 'progress', 'review'].includes(hash)) navigate(hash);
   });
+  // Onboarding: relanzar desde sidebar
+  document.getElementById('relaunchTour')?.addEventListener('click', () => {
+    launchOnboarding(true);
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.add('hidden');
+  });
 }
 
 // =============================================
@@ -848,6 +854,9 @@ function showApp(user) {
 
   const hash = location.hash.replace('#', '');
   navigate(['identity', 'scoreboard', 'habits', 'tracker', 'progress', 'review'].includes(hash) ? hash : 'identity');
+
+  // Launch onboarding para nuevos usuarios
+  launchOnboarding(false);
 }
 
 function showAuth() {
@@ -879,3 +888,109 @@ function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+// =============================================
+// 14. ONBOARDING WIZARD
+// =============================================
+const TOTAL_SLIDES = 6;
+let obCurrentSlide = 0;
+
+// Llave localStorage para usuarios sin cuenta nueva
+const OB_KEY = 'hab_onboarded';
+
+function launchOnboarding(force = false) {
+  // Si ya lo vio y no forzamos, no mostramos
+  if (!force && localStorage.getItem(OB_KEY) === '1') return;
+
+  const overlay = document.getElementById('onboarding');
+  if (!overlay) return;
+  obCurrentSlide = 0;
+  overlay.classList.remove('hidden');
+  renderOnboardingSlide();
+}
+
+function renderOnboardingSlide() {
+  const slides = document.querySelectorAll('.onboarding-slide');
+  slides.forEach((s, i) => s.classList.toggle('visible', i === obCurrentSlide));
+
+  // Dots
+  const dotsEl = document.getElementById('onboardingDots');
+  if (dotsEl) {
+    dotsEl.innerHTML = Array.from({ length: TOTAL_SLIDES }, (_, i) => {
+      let cls = 'ob-dot';
+      if (i === obCurrentSlide) cls += ' active';
+      else if (i < obCurrentSlide) cls += ' done';
+      return `<div class="${cls}" onclick="goToSlide(${i})"></div>`;
+    }).join('');
+  }
+
+  // Botones nav
+  const prevBtn = document.getElementById('obPrev');
+  const nextBtn = document.getElementById('obNext');
+  if (prevBtn) prevBtn.classList.toggle('hidden', obCurrentSlide === 0);
+  if (nextBtn) {
+    const isLast = obCurrentSlide === TOTAL_SLIDES - 1;
+    nextBtn.textContent = isLast ? '🚀 ¡Empezar ahora!' : 'Siguiente →';
+    nextBtn.classList.toggle('finish', isLast);
+    nextBtn.onclick = isLast ? finishOnboarding : nextSlide;
+  }
+}
+
+window.goToSlide = function (i) {
+  obCurrentSlide = i;
+  renderOnboardingSlide();
+};
+
+function nextSlide() {
+  if (obCurrentSlide < TOTAL_SLIDES - 1) {
+    obCurrentSlide++;
+    renderOnboardingSlide();
+  }
+}
+
+function prevSlide() {
+  if (obCurrentSlide > 0) {
+    obCurrentSlide--;
+    renderOnboardingSlide();
+  }
+}
+
+function finishOnboarding() {
+  localStorage.setItem(OB_KEY, '1');
+  // Guardar en Firestore si está logueado
+  if (STATE.user) {
+    saveToFirestore('meta', { onboarded: true, onboardedAt: new Date().toISOString() });
+  }
+  document.getElementById('onboarding')?.classList.add('hidden');
+}
+
+// Exponer al HTML
+window.closeTip = function (tipId) {
+  const el = document.getElementById(tipId);
+  if (el) {
+    el.style.animation = 'none';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-10px)';
+    el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+    setTimeout(() => el.style.display = 'none', 250);
+    // Recordar que cerró ese tip
+    try { localStorage.setItem(`tip_closed_${tipId}`, '1'); } catch (e) { }
+  }
+};
+
+// Ocultar tips que ya fueron cerrados
+function restoreClosedTips() {
+  ['tip-identity', 'tip-scoreboard', 'tip-habits', 'tip-tracker', 'tip-progress', 'tip-review'].forEach(id => {
+    if (localStorage.getItem(`tip_closed_${id}`) === '1') {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    }
+  });
+}
+
+// Wire prev button
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('obPrev')?.addEventListener('click', prevSlide);
+  document.getElementById('skipOnboarding')?.addEventListener('click', finishOnboarding);
+  restoreClosedTips();
+});

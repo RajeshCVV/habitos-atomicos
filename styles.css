@@ -2264,3 +2264,645 @@ canvas {
     transform: translateX(-50%) translateY(0);
   }
 }
+
+/* ===== CONTEXTUAL TIP BOXES ===== */
+.tip-box {
+  background: linear-gradient(135deg, rgba(27, 67, 50, 0.35), rgba(64, 145, 108, 0.12));
+  border: 1px solid rgba(64, 145, 108, 0.3);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  animation: slideIn 0.4s ease;
+  position: relative;
+}
+
+.tip-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  color: var(--green-300);
+  font-size: 0.95rem;
+}
+
+.tip-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all var(--transition);
+}
+
+.tip-close:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tip-box p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0.5rem 0;
+}
+
+.tip-action {
+  background: rgba(64, 145, 108, 0.12);
+  border-left: 3px solid var(--green-500);
+  padding: 0.6rem 0.85rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.88rem;
+  color: var(--green-300);
+  margin-top: 0.75rem !important;
+}
+
+/* Tip examples */
+.tip-example {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.tip-example ul {
+  margin: 0.5rem 0 0 1rem;
+  padding: 0;
+}
+
+.tip-example li {
+  margin-bottom: 0.35rem;
+  line-height: 1.5;
+}
+
+/* Tip legend for scoreboard */
+.tip-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.tip-badge {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tip-good {
+  background: rgba(64, 145, 108, 0.2);
+  color: var(--green-300);
+}
+
+.tip-neutral {
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--accent-gold);
+}
+
+.tip-bad {
+  background: rgba(224, 82, 82, 0.15);
+  color: #ff9898;
+}
+
+/* Tip habit loop */
+.tip-loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+}
+
+.tip-loop-step {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 100px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.6rem;
+}
+
+.tip-loop-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.tip-loop-step div {
+  font-size: 0.8rem;
+}
+
+.tip-loop-arrow {
+  color: var(--green-400);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* Tip steps list */
+.tip-steps {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.tip-steps li {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+
+/* Tip plateau */
+.tip-plateau {
+  margin: 0.75rem 0;
+}
+
+.tip-plateau-bar {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 0.35rem;
+  position: relative;
+}
+
+.tip-plateau-fill {
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-700), var(--green-500));
+  border-radius: 99px;
+}
+
+.tip-plateau-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.tip-plateau-arrow {
+  font-size: 0.82rem;
+  color: var(--accent-gold);
+  font-weight: 600;
+  margin-top: 0.4rem;
+}
+
+/* Tip review guide */
+.tip-review-guide {
+  margin: 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tip-review-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.tip-review-item span {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* Sidebar tour button */
+.sidebar-tour-btn {
+  width: calc(100% - 2.5rem);
+  margin: 0 1.25rem 0.5rem;
+  background: rgba(64, 145, 108, 0.12);
+  border: 1px dashed rgba(64, 145, 108, 0.35);
+  color: var(--green-300);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: left;
+}
+
+.sidebar-tour-btn:hover {
+  background: rgba(64, 145, 108, 0.2);
+  border-color: rgba(64, 145, 108, 0.5);
+  color: var(--green-200);
+  transform: translateX(3px);
+}
+
+/* ===== ONBOARDING WIZARD ===== */
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(5, 15, 10, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.3s ease;
+}
+
+.onboarding-overlay.hidden {
+  display: none;
+}
+
+.onboarding-card {
+  background: linear-gradient(145deg, var(--glass-bg), rgba(27, 67, 50, 0.2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(24px);
+  padding: 2rem 2.5rem 1.75rem;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(64, 145, 108, 0.06);
+  animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Dots */
+.onboarding-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 1.75rem;
+}
+
+.ob-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.ob-dot.active {
+  background: var(--green-400);
+  width: 24px;
+  border-radius: 4px;
+}
+
+.ob-dot.done {
+  background: rgba(64, 145, 108, 0.5);
+}
+
+/* Slides */
+.onboarding-slides {
+  position: relative;
+  min-height: 280px;
+}
+
+.onboarding-slide {
+  display: none;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+}
+
+.onboarding-slide.visible {
+  display: block;
+}
+
+.onboarding-emoji {
+  font-size: 3.5rem;
+  margin-bottom: 0.75rem;
+  display: block;
+  animation: bounceIn 0.5s ease;
+}
+
+@keyframes bounceIn {
+  0% {
+    transform: scale(0.5);
+    opacity: 0
+  }
+
+  70% {
+    transform: scale(1.1)
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1
+  }
+}
+
+.onboarding-slide h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.onboarding-slide p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  text-align: left;
+  margin-bottom: 0.75rem;
+}
+
+.onboarding-quote {
+  background: rgba(64, 145, 108, 0.1);
+  border-left: 3px solid var(--green-400);
+  padding: 1rem 1.25rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 1rem 0;
+  text-align: left;
+}
+
+.onboarding-quote p {
+  font-style: italic;
+  color: var(--green-300) !important;
+  margin: 0 0 0.35rem !important;
+}
+
+.onboarding-quote span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Before/after example */
+.onboarding-example {
+  margin: 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.ob-ex-bad,
+.ob-ex-good {
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.ob-ex-bad {
+  background: rgba(224, 82, 82, 0.12);
+  color: #ffcdd2;
+}
+
+.ob-ex-good {
+  background: rgba(64, 145, 108, 0.15);
+  color: var(--green-200);
+}
+
+/* Score legend in onboarding */
+.ob-score-legend {
+  margin: 0.75rem 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ob-score-item {
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.ob-score-item.good {
+  background: rgba(64, 145, 108, 0.15);
+  color: var(--green-200);
+}
+
+.ob-score-item.neutral {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--accent-gold);
+}
+
+.ob-score-item.bad {
+  background: rgba(224, 82, 82, 0.1);
+  color: #ffcdd2;
+}
+
+/* Habit loop in onboarding */
+.ob-loop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+.ob-loop-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1rem;
+  width: 100%;
+  text-align: left;
+}
+
+.ob-loop-item span {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.ob-loop-item div {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.ob-loop-item strong {
+  color: var(--text-primary);
+}
+
+.ob-loop-arrow {
+  color: var(--green-400);
+  font-size: 1.2rem;
+}
+
+/* Chain visual */
+.ob-chain {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.ob-chain-day {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+}
+
+.ob-chain-day.done {
+  background: var(--green-500);
+  color: #fff;
+}
+
+.ob-chain-day.today {
+  background: linear-gradient(135deg, var(--green-400), var(--green-600));
+  color: #fff;
+  box-shadow: 0 0 15px rgba(64, 145, 108, 0.5);
+  animation: pulse 1.5s ease infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 15px rgba(64, 145, 108, 0.5)
+  }
+
+  50% {
+    box-shadow: 0 0 25px rgba(64, 145, 108, 0.8)
+  }
+}
+
+.ob-chain-day.empty {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+}
+
+/* Daily flow */
+.ob-flow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  text-align: left;
+}
+
+.ob-flow-step {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+}
+
+.ob-flow-step>span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--green-500), var(--green-700));
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ob-flow-step div {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.ob-flow-step strong {
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+/* Action hint in slides */
+.ob-action {
+  background: rgba(64, 145, 108, 0.1);
+  border: 1px solid rgba(64, 145, 108, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.88rem !important;
+  color: var(--green-300) !important;
+  margin-top: 0.75rem;
+  text-align: left !important;
+}
+
+/* Onboarding nav */
+.onboarding-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.ob-nav-right {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.ob-btn-skip {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.5rem;
+  transition: color var(--transition);
+}
+
+.ob-btn-skip:hover {
+  color: var(--text-secondary);
+}
+
+.ob-btn-prev {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: all var(--transition);
+}
+
+.ob-btn-prev:hover {
+  border-color: var(--green-500);
+  color: var(--green-300);
+}
+
+.ob-btn-next {
+  background: linear-gradient(135deg, var(--green-500), var(--green-700));
+  border: none;
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1.25rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  transition: all var(--transition);
+  box-shadow: 0 4px 15px rgba(64, 145, 108, 0.4);
+}
+
+.ob-btn-next:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(64, 145, 108, 0.5);
+}
+
+.ob-btn-next.finish {
+  background: linear-gradient(135deg, #40916C, #1B4332);
+}

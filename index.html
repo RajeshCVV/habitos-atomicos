@@ -229,6 +229,10 @@
         </a>
       </nav>
 
+      <button class="sidebar-tour-btn" id="relaunchTour" title="Ver tour de la app">
+        🗺️ Ver guía de uso
+      </button>
+
       <div class="sidebar-quote">
         <p>"No te elevas al nivel de tus metas. Caes al nivel de tus sistemas."</p>
         <span>— James Clear</span>
@@ -255,6 +259,25 @@
         <div class="page-header">
           <h1 class="page-title">🙋 Mi Identidad</h1>
           <p class="page-desc">Cada acción es un voto por la persona que deseas ser.</p>
+        </div>
+
+        <div class="tip-box" id="tip-identity">
+          <div class="tip-box-header">
+            <span>💡 ¿Qué hago aquí?</span>
+            <button class="tip-close" onclick="closeTip('tip-identity')">✕</button>
+          </div>
+          <p>Escribe <strong>quién quieres ser</strong>, no qué quieres hacer. En lugar de <em>"quiero correr"</em>, di
+            <em>"Soy una persona que cuida su salud"</em>. James Clear demuestra que el cambio duradero empieza por la
+            identidad, no por los objetivos.</p>
+          <div class="tip-example">
+            <strong>Ejemplos de declaraciones:</strong>
+            <ul>
+              <li>Soy una persona disciplinada que respeta su tiempo.</li>
+              <li>Soy alguien que aprende algo nuevo cada día.</li>
+              <li>Soy una persona que cuida su cuerpo y su mente.</li>
+            </ul>
+          </div>
+          <p class="tip-action">👇 Escribe tu declaración en el cuadro de abajo y guárdala.</p>
         </div>
 
         <div class="identity-hero">
@@ -331,10 +354,21 @@
           <h1 class="page-title">📋 Scoreboard Diario</h1>
           <p class="page-desc">¿Son tus hábitos actuales buenos, neutros o malos?</p>
         </div>
-        <div class="card glass-card">
-          <h3 class="card-title">📌 ¿Qué es el Habit Scorecard?</h3>
-          <p class="card-desc">James Clear propone hacer una lista de todo lo que haces cada día y clasificarlo. La toma
-            de conciencia es el primer paso del cambio.</p>
+
+        <div class="tip-box" id="tip-scoreboard">
+          <div class="tip-box-header">
+            <span>💡 ¿Cómo funciona el Scoreboard?</span>
+            <button class="tip-close" onclick="closeTip('tip-scoreboard')">✕</button>
+          </div>
+          <p>El primer paso para cambiar un hábito es <strong>ser consciente de que existe</strong>. Cada día, escribe
+            las acciones que hiciste y clasifícalas:</p>
+          <div class="tip-legend-row">
+            <span class="tip-badge tip-good">✅ Bueno</span><span>— te acerca a tu identidad</span>
+            <span class="tip-badge tip-neutral">➖ Neutro</span><span>— no suma ni resta</span>
+            <span class="tip-badge tip-bad">❌ Malo</span><span>— te aleja de quien quieres ser</span>
+          </div>
+          <p class="tip-action">👇 Escribe una acción del día en el campo de texto y presiona el botón que mejor la
+            describe.</p>
         </div>
         <div class="card glass-card">
           <h3 class="card-title">➕ Agregar acción de hoy</h3>
@@ -366,6 +400,35 @@
         <div class="page-header">
           <h1 class="page-title">➕ Mis Hábitos</h1>
           <p class="page-desc">Define, apila y simplifica tus hábitos con las 4 Leyes.</p>
+        </div>
+
+        <div class="tip-box" id="tip-habits">
+          <div class="tip-box-header">
+            <span>💡 ¿Cómo creo un hábito?</span>
+            <button class="tip-close" onclick="closeTip('tip-habits')">✕</button>
+          </div>
+          <p>Presiona <strong>"+ Nuevo Hábito"</strong> y completa el <em>bucle del hábito</em> de 4 pasos que describe
+            James Clear:</p>
+          <div class="tip-loop">
+            <div class="tip-loop-step"><span class="tip-loop-icon">👁️</span>
+              <div><strong>Señal</strong><br><small>¿Qué lo dispara? Ej: «Al despertar»</small></div>
+            </div>
+            <div class="tip-loop-arrow">→</div>
+            <div class="tip-loop-step"><span class="tip-loop-icon">✨</span>
+              <div><strong>Anhelo</strong><br><small>¿Por qué lo quieres? Ej: «Sentirme activo»</small></div>
+            </div>
+            <div class="tip-loop-arrow">→</div>
+            <div class="tip-loop-step"><span class="tip-loop-icon">⚡</span>
+              <div><strong>Respuesta</strong><br><small>¿Qué haces? Ej: «Salir a caminar»</small></div>
+            </div>
+            <div class="tip-loop-arrow">→</div>
+            <div class="tip-loop-step"><span class="tip-loop-icon">🎯</span>
+              <div><strong>Recompensa</strong><br><small>¿Cómo te premias? Ej: «Un café rico»</small></div>
+            </div>
+          </div>
+          <p>También puedes usar la <strong>Regla de 2 Minutos</strong>: ¿cuál es la versión más pequeña de este hábito?
+            Así empiezas sin excusas.</p>
+          <p class="tip-action">👇 Haz clic en "+ Nuevo Hábito" para crear el tuyo.</p>
         </div>
         <div class="habits-top-row">
           <button class="btn btn-primary" id="openHabitModal">+ Nuevo Hábito</button>
@@ -471,6 +534,22 @@
           <h1 class="page-title">🔥 Racha & Tracker</h1>
           <p class="page-desc">No rompas la cadena. La consistencia construye la identidad.</p>
         </div>
+
+        <div class="tip-box" id="tip-tracker">
+          <div class="tip-box-header">
+            <span>💡 ¿Cómo uso el Tracker?</span>
+            <button class="tip-close" onclick="closeTip('tip-tracker')">✕</button>
+          </div>
+          <p>El tracker visual te ayuda a <strong>no romper la cadena</strong> — una técnica usada por el comediante
+            Jerry Seinfeld: cada día que cumples, marcas la cadena. El objetivo es no romperla.</p>
+          <ol class="tip-steps">
+            <li>Marca cada hábito completado hoy (en la lista de abajo).</li>
+            <li>Cuando hayas terminado el día, presiona <strong>"Marcar día como completado"</strong>.</li>
+            <li>El calendario se pondrá verde 🟢 ese día.</li>
+            <li>Repite mañana. ¡No rompas la racha!</li>
+          </ol>
+          <p class="tip-action">👇 Desliza abajo para ver el calendario y marcar el día de hoy.</p>
+        </div>
         <div class="tracker-stats-row">
           <div class="stat-card glass-card">
             <div class="stat-icon">🔥</div>
@@ -529,6 +608,25 @@
         <div class="page-header">
           <h1 class="page-title">🏆 Mi Progreso</h1>
           <p class="page-desc">El Potencial Latente: los resultados llegan después del umbral crítico.</p>
+        </div>
+
+        <div class="tip-box" id="tip-progress">
+          <div class="tip-box-header">
+            <span>💡 ¿Qué significa mi progreso?</span>
+            <button class="tip-close" onclick="closeTip('tip-progress')">✕</button>
+          </div>
+          <p>James Clear explica que los hábitos son como el hielo que se derrite: parece que nada cambia hasta que, de
+            repente, <strong>¡todo cambia!</strong> Esto se llama el <em>Plateau del Potencial Latente</em>.</p>
+          <div class="tip-plateau">
+            <div class="tip-plateau-bar">
+              <div class="tip-plateau-fill"></div>
+              <span class="tip-plateau-label">Zona invisible (aquí abandonan la mayoría)</span>
+            </div>
+            <div class="tip-plateau-arrow">⚡ Umbral crítico → Aquí llegan los resultados visibles</div>
+          </div>
+          <p>La gráfica muestra tu avance real. Los <strong>"Votos"</strong> son cada vez que completaste un hábito —
+            son votos por la persona que estás construyendo.</p>
+          <p class="tip-action">👇 Sigue marcando días y verás tu curva de progreso crecer.</p>
         </div>
         <div class="card glass-card">
           <h3 class="card-title">📈 Curva del Progreso Compuesto</h3>
@@ -595,6 +693,28 @@
           <h1 class="page-title">📝 Reflexión Semanal</h1>
           <p class="page-desc">La revisión y la reflexión son esenciales para el crecimiento sostenido.</p>
         </div>
+
+        <div class="tip-box" id="tip-review">
+          <div class="tip-box-header">
+            <span>💡 ¿Por qué reflexionar?</span>
+            <button class="tip-close" onclick="closeTip('tip-review')">✕</button>
+          </div>
+          <p>James Clear hace una <strong>revisión anual y semestral</strong> de sus hábitos. Esta sección es tu versión
+            semanal. Sin reflexión, los sistemas no evolucionan.</p>
+          <div class="tip-review-guide">
+            <div class="tip-review-item"><span>✅</span>
+              <div><strong>¿Qué salió bien?</strong> Identifica qué sistemas funcionaron para repetirlos.</div>
+            </div>
+            <div class="tip-review-item"><span>⚠️</span>
+              <div><strong>¿Dónde fallé?</strong> Sin juicio. Solo observación honesta.</div>
+            </div>
+            <div class="tip-review-item"><span>🔧</span>
+              <div><strong>¿Qué ajuste haré?</strong> Un cambio pequeño y concreto para la próxima semana.</div>
+            </div>
+          </div>
+          <p class="tip-action">👇 Responde las preguntas y presiona "Guardar Reflexión". Hazlo cada viernes o domingo.
+          </p>
+        </div>
         <div class="card glass-card">
           <h3 class="card-title">💬 Preguntas de esta semana</h3>
           <p class="card-desc">Fecha: <strong id="reviewDate"></strong></p>
@@ -647,6 +767,142 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- ====== ONBOARDING WIZARD ====== -->
+  <div id="onboarding" class="onboarding-overlay hidden">
+    <div class="onboarding-card">
+      <!-- Progress dots -->
+      <div class="onboarding-dots" id="onboardingDots"></div>
+
+      <!-- Slides container -->
+      <div class="onboarding-slides" id="onboardingSlides">
+
+        <!-- Slide 1: Bienvenida -->
+        <div class="onboarding-slide" data-slide="0">
+          <div class="onboarding-emoji">⚛️</div>
+          <h2>Bienvenido a Hábitos Atómicos</h2>
+          <p>Esta app está basada en el libro <strong>"Atomic Habits"</strong> de <em>James Clear</em> — uno de los
+            libros más influyentes sobre cambio de comportamiento.</p>
+          <div class="onboarding-quote">
+            <p>"Los cambios que parecen pequeños e insignificantes acaban generando resultados extraordinarios si estás
+              dispuesto a aguantar años o décadas."</p>
+            <span>— James Clear</span>
+          </div>
+          <p>En 5 pasos rápidos te explicamos cómo usar cada sección de la app. ¡Empecemos!</p>
+        </div>
+
+        <!-- Slide 2: Identidad -->
+        <div class="onboarding-slide" data-slide="1">
+          <div class="onboarding-emoji">🙋</div>
+          <h2>Paso 1: Define tu Identidad</h2>
+          <p>La idea central del libro: los mejores cambios no vienen de fijar metas, sino de <strong>cambiar cómo te
+              ves a ti mismo</strong>.</p>
+          <div class="onboarding-example">
+            <div class="ob-ex-bad">❌ En lugar de: <em>"Quiero leer más libros"</em></div>
+            <div class="ob-ex-good">✅ Di: <em>"Soy una persona que lee y aprende cada día"</em></div>
+          </div>
+          <p>En la sección <strong>🙋 Mi Identidad</strong> escribes esta declaración. El resto de la app gira alrededor
+            de ella.</p>
+          <p class="ob-action">💬 <strong>Acción:</strong> Escribe quién quieres ser, no qué quieres hacer.</p>
+        </div>
+
+        <!-- Slide 3: Scoreboard -->
+        <div class="onboarding-slide" data-slide="2">
+          <div class="onboarding-emoji">📋</div>
+          <h2>Paso 2: Anota y evalúa tus acciones</h2>
+          <p>No puedes mejorar lo que no mides. El <strong>Scoreboard Diario</strong> te ayuda a tomar conciencia de tus
+            hábitos actuales.</p>
+          <p>Cada día, registra las acciones que realizaste y clasifícalas:</p>
+          <div class="ob-score-legend">
+            <div class="ob-score-item good">✅ <strong>Bueno</strong> — te acerca a tu identidad</div>
+            <div class="ob-score-item neutral">➖ <strong>Neutro</strong> — no suma ni resta</div>
+            <div class="ob-score-item bad">❌ <strong>Malo</strong> — te aleja de quien quieres ser</div>
+          </div>
+          <p class="ob-action">📌 <strong>Acción:</strong> Al final de cada día, anota 3-5 cosas que hiciste y
+            evalúalas.</p>
+        </div>
+
+        <!-- Slide 4: Hábitos -->
+        <div class="onboarding-slide" data-slide="3">
+          <div class="onboarding-emoji">➕</div>
+          <h2>Paso 3: Diseña tus hábitos</h2>
+          <p>Los hábitos funcionan como un <strong>bucle de 4 etapas</strong>. En la sección <strong>➕ Mis
+              Hábitos</strong> defines cada una:</p>
+          <div class="ob-loop">
+            <div class="ob-loop-item"><span>👁️</span>
+              <div><strong>Señal</strong><br><small>¿Cuándo o qué lo dispara?</small></div>
+            </div>
+            <div class="ob-loop-arrow">↓</div>
+            <div class="ob-loop-item"><span>✨</span>
+              <div><strong>Anhelo</strong><br><small>¿Por qué lo quieres?</small></div>
+            </div>
+            <div class="ob-loop-arrow">↓</div>
+            <div class="ob-loop-item"><span>⚡</span>
+              <div><strong>Respuesta</strong><br><small>¿Qué haces exactamente?</small></div>
+            </div>
+            <div class="ob-loop-arrow">↓</div>
+            <div class="ob-loop-item"><span>🎯</span>
+              <div><strong>Recompensa</strong><br><small>¿Cómo te premias?</small></div>
+            </div>
+          </div>
+          <p class="ob-action">🌱 <strong>Acción:</strong> Crea al menos 1 hábito con el botón "+ Nuevo Hábito".</p>
+        </div>
+
+        <!-- Slide 5: Tracker -->
+        <div class="onboarding-slide" data-slide="4">
+          <div class="onboarding-emoji">🔥</div>
+          <h2>Paso 4: Mantén tu racha</h2>
+          <p>James Clear lo llama <strong>"No rompas la cadena"</strong>. Cada día que cumples tus hábitos, tu
+            calendario se pone verde 🟢.</p>
+          <div class="ob-chain">
+            <span class="ob-chain-day done">L</span>
+            <span class="ob-chain-day done">M</span>
+            <span class="ob-chain-day done">M</span>
+            <span class="ob-chain-day done">J</span>
+            <span class="ob-chain-day today">V</span>
+            <span class="ob-chain-day empty">S</span>
+            <span class="ob-chain-day empty">D</span>
+          </div>
+          <p>En el <strong>🔥 Tracker</strong>: marca tus hábitos del día, luego presiona <em>"Marcar día como
+              completado"</em>. Nunca falles dos días seguidos — ese es el secreto.</p>
+          <p class="ob-action">✅ <strong>Acción:</strong> Marca el día de hoy al final de la jornada.</p>
+        </div>
+
+        <!-- Slide 6: Ready -->
+        <div class="onboarding-slide" data-slide="5">
+          <div class="onboarding-emoji">🚀</div>
+          <h2>¡Estás listo para empezar!</h2>
+          <p>Recuerda el flujo diario:</p>
+          <div class="ob-flow">
+            <div class="ob-flow-step"><span>1</span>
+              <div><strong>Mañana</strong><br>Lee tu identidad y comprométete</div>
+            </div>
+            <div class="ob-flow-step"><span>2</span>
+              <div><strong>Día</strong><br>Cumple tus hábitos uno a uno</div>
+            </div>
+            <div class="ob-flow-step"><span>3</span>
+              <div><strong>Noche</strong><br>Scoreboard + Marcar el día ✅</div>
+            </div>
+            <div class="ob-flow-step"><span>4</span>
+              <div><strong>Domingo</strong><br>Reflexión semanal 📝</div>
+            </div>
+          </div>
+          <p>Puedes relanzar esta guía desde el menú lateral cuando quieras. <strong>¡Pequeños cambios, resultados
+              extraordinarios!</strong> 💪</p>
+        </div>
+
+      </div><!-- /slides -->
+
+      <!-- Navigation -->
+      <div class="onboarding-nav">
+        <button class="ob-btn-skip" id="skipOnboarding">Saltar tour</button>
+        <div class="ob-nav-right">
+          <button class="ob-btn-prev hidden" id="obPrev">← Anterior</button>
+          <button class="ob-btn-next" id="obNext">Siguiente →</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- SAVE INDICATOR -->
